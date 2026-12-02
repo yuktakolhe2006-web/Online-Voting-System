@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElectionHub - Professional Election Voting System</title>
+    <link rel="stylesheet" href="2.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <h1>🗳️ ElectionHub</h1>
+                <p>Professional Election Voting Platform</p>
+            </div>
+            <div class="nav-links">
+                <button class="nav-btn active" onclick="showSection('ballot')">Ballot</button>
+                <button class="nav-btn" onclick="showSection('candidates')">Candidates</button>
+                <button class="nav-btn" onclick="showSection('admin')">Admin</button>
+                <a href="1.html"><button class="nav-btn" onclick="showSection('login')">Log Out</button></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container main-container">
+
+        <!-- Ballot Section -->
+        <section id="ballot" class="section active">
+            <div class="section-header">
+                <h2>🗳️ Cast Your Ballot</h2>
+                <p>Complete the ballot for the 2026 Election</p>
+            </div>
+
+            <div class="election-info-banner">
+                <span>📍 Election: <strong id="election-name">General Election 2026</strong></span>
+                <span>📅 Date: <strong id="election-date">January 28, 2026</strong></span>
+                <span>🕐 Time Remaining: <strong id="time-remaining">Active</strong></span>
+            </div>
+
+            <div class="ballot-container">
+                <div id="positions-container" class="positions-list">
+                    <!-- Election positions will be loaded here -->
+                </div>
+
+                <div class="ballot-actions">
+                    <button onclick="resetBallot()" class="btn-secondary">Clear Ballot</button>
+                    <button onclick="submitBallot()" class="btn-primary" id="submit-ballot-btn">Submit Ballot</button>
+                </div>
+
+                <div id="no-positions" class="empty-state" style="display: none;">
+                    <h3>No Active Elections</h3>
+                    <p>No elections are currently active. Please check back soon!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Candidates Section -->
+        <section id="candidates" class="section">
+            <div class="section-header">
+                <h2>👥 Candidates & Profiles</h2>
+                <p>View detailed information about all candidates</p>
+            </div>
+
+            <div class="candidates-filter">
+                <select id="position-filter" onchange="filterCandidates()" class="form-input">
+                    <option value="">All Positions</option>
+                </select>
+            </div>
+
+            <div id="candidates-container" class="candidates-grid">
+                <!-- Candidates will be loaded here -->
+            </div>
+
+            <div id="no-candidates" class="empty-state" style="display: none;">
+                <h3>No Candidates Available</h3>
+                <p>Candidate information will be available soon.</p>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="section">
+            <div class="section-header">
+                <h2>📊 Election Results</h2>
+                <p>View real-time voting results</p>
+            </div>
+
+            <div class="results-filters">
+                <button class="filter-btn active" onclick="filterResults('all')">All Races</button>
+                <button class="filter-btn" onclick="filterResults('active')">Active</button>
+                <button class="filter-btn" onclick="filterResults('closed')">Closed</button>
+            </div>
+
+            <div id="results-container" class="results-grid">
+                <!-- Results will be loaded here -->
+            </div>
+
+            <div id="no-results" class="empty-state" style="display: none;">
+                <h3>No Results Available</h3>
+                <p>Results will appear once voting begins.</p>
+            </div>
+        </section>
+
+        <!-- Admin Section -->
+        <section id="admin" class="section">
+            <div class="admin-wrapper">
+
+                <!-- Login Form -->
+                <div id="admin-login" class="admin-login">
+                    <div class="login-card">
+                        <h2>🔐 Election Official Login</h2>
+                        <p class="login-description">Access the election administration panel</p>
+
+                        <div class="form-group">
+                            <input type="password" id="admin-password" placeholder="Enter admin password" class="form-input">
+                            <span class="password-hint">Demo Password: admin123</span>
+                        </div>
+
+                        <button onclick="loginAdmin()" class="btn-primary full-width">Login</button>
+                    </div>
+                </div>
+
+                <!-- Admin Panel -->
+                <div id="admin-panel" class="admin-panel" style="display: none;">
+                    <div class="panel-header">
+                        <h2>⚙️ Election Administration</h2>
+                        <button class="nav-btn" onclick="showSection('results')">Results</button>
+                        <button onclick="logoutAdmin()" class="btn-secondary">Logout</button>
+                    </div>
+
+                    <!-- Election Setup -->
+                    <div class="admin-section">
+                        <h3>🗓️ Create Election</h3>
+                        <form onsubmit="createElection(event)" class="create-form">
+                            <div class="form-group">
+                                <label>Election Name *</label>
+                                <input type="text" id="election-name-input" placeholder="e.g., General Election 2026" class="form-input" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Election Date *</label>
+                                    <input type="date" id="election-date-input" class="form-input" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Election Time *</label>
+                                    <input type="time" id="election-time-input" class="form-input" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="election-description-input" placeholder="Enter election description" class="form-textarea"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn-primary">Create Election</button>
+                        </form>
+                    </div>
+
+                    <!-- Add Positions -->
+                    <div class="admin-section">
+                        <h3>📌 Add Positions</h3>
+                        <form onsubmit="addPosition(event)" class="create-form">
+                            <div class="form-group">
+                                <label>Position Title *</label>
+                                <input type="text" id="position-title" placeholder="e.g., President, Mayor, Governor" class="form-input" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="position-description" placeholder="Position description" class="form-textarea"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Votes Per Voter</label>
+                                <input type="number" id="votes-per-voter" min="1" max="10" value="1" class="form-input">
+                            </div>
+
+                            <button type="submit" class="btn-primary">Add Position</button>
+                        </form>
+
+                        <div id="positions-list" class="items-list"></div>
+                    </div>
+
+                    <!-- Add Candidates -->
+                    <div class="admin-section">
+                        <h3>👤 Add Candidates</h3>
+                        <form onsubmit="addCandidate(event)" class="create-form">
+                            <div class="form-group">
+                                <label>Select Position *</label>
+                                <select id="candidate-position" class="form-input" required>
+                                    <option value="">Select a position</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Candidate Name *</label>
+                                <input type="text" id="candidate-name" placeholder="Full name" class="form-input" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Party Affiliation</label>
+                                <input type="text" id="candidate-party" placeholder="e.g., Democratic Party" class="form-input">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Bio</label>
+                                <textarea id="candidate-bio" placeholder="Candidate biography" class="form-textarea"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Platform/Statement</label>
+                                <textarea id="candidate-platform" placeholder="Political platform statement" class="form-textarea"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Photo URL</label>
+                                <input type="text" id="candidate-photo" placeholder="https://example.com/photo.jpg" class="form-input">
+                            </div>
+
+                            <button type="submit" class="btn-primary">Add Candidate</button>
+                        </form>
+
+                        <div id="candidates-list" class="items-list"></div>
+                    </div>
+
+                    <!-- Manage Election -->
+                    <div class="admin-section">
+                        <h3>🎛️ Manage Election</h3>
+                        <div id="manage-election" class="manage-panel">
+                            <div id="no-election" class="empty-state-small">
+                                <p>No election created yet. Create one above.</p>
+                            </div>
+                            <div class="manage-buttons">
+                                <button id="editElection" onclick="editElection()" class="btn-secondary" style="display: none;">✏️ Edit Election</button>
+                                <button id="editPosition" onclick="editPosition()" class="btn-secondary" style="display: none;">✏️ Edit Position</button>
+                                <button id="editCandidate" onclick="editCandidate()" class="btn-secondary" style="display: none;">✏️ Edit Candidate</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="admin-section">
+                        <h3>📈 Statistics</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number" id="stat-total-votes">0</div>
+                                <div class="stat-label">Total Votes</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="stat-voters">0</div>
+                                <div class="stat-label">Ballots Cast</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="stat-positions">0</div>
+                                <div class="stat-label">Positions</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="stat-candidates">0</div>
+                                <div class="stat-label">Candidates</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Candidate Detail Modal -->
+    <div id="candidate-modal" class="modal">
+        <div class="modal-content candidate-modal">
+            <span class="modal-close" onclick="closeCandidateModal()">&times;</span>
+            <div class="modal-body">
+                <div class="candidate-detail">
+                    <div class="candidate-photo" id="modal-photo"></div>
+                    <div class="candidate-info">
+                        <h2 id="modal-name"></h2>
+                        <div class="candidate-meta">
+                            <span id="modal-position" class="badge"></span>
+                            <span id="modal-party" class="badge party"></span>
+                        </div>
+                        <div class="candidate-section">
+                            <h4>Biography</h4>
+                            <p id="modal-bio"></p>
+                        </div>
+                        <div class="candidate-section">
+                            <h4>Platform & Positions</h4>
+                            <p id="modal-platform"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ElectionHub - Professional Election Voting Platform. All rights reserved.</p>
+            <p class="footer-text">Secure • Democratic • Transparent</p>
+        </div>
+    </footer>
+
+    <script src="2.js"></script>
+</body>
+</html>
