@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Voting System - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .message.success { display: block; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message.error { display: block; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        @media (max-width: 480px) {
+            .login-box { padding: 30px 20px; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1> Voter Log In</h1>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="name">Full Name:</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="birthdate">Birthdate (DD/MM/YYYY):</label>
+                    <input type="text" id="birthdate" name="birthdate" placeholder="e.g., 25/05/1995" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age:</label>
+                    <input type="number" id="age" name="age" placeholder="Auto-calculates from birthdate" min="18" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender:</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="electionNumber">Election Number:</label>
+                    <input type="text" id="electionNumber" name="electionNumber" placeholder="Enter your election number" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password (DDMMYYYY format):</label>
+                    <input type="password" id="password" name="password" placeholder="Enter birth date as DDMMYYYY" required>
+                </div>
+
+                <button type="submit" class="login-btn">Login</button>
+                
+                <div id="message" class="message"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            validateLogin();
+        });
+
+        function validateLogin() {
+            const name = document.getElementById('name').value.trim();
+            // Fixed reference to match HTML ID
+            const birthdate = document.getElementById('birthdate').value.trim();
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const electionNumber = document.getElementById('electionNumber').value.trim();
+            const password = document.getElementById('password').value;
+            const messageDiv = document.getElementById('message');
+
+            messageDiv.textContent = '';
+            messageDiv.className = 'message';
+
+            if (name.length < 3) {
+                showError('Name must be at least 3 characters long.');
+                return;
+            }
+
+            const birthdateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+            if (!birthdateRegex.test(birthdate)) {
+                showError('Invalid birthdate format. Please use DD/MM/YYYY (e.g., 25/05/1995)');
+                return;
+            }
+
+            const [day, month, year] = birthdate.split('/');
+            if (!isValidDate(parseInt(day), parseInt(month), parseInt(year))) {
+                showError('Invalid birthdate. Please enter a valid date.');
+                return;
+            }
+
+            if (age === '' || age < 18) {
+                showError('You must be at least 18 years old to vote.');
+                return;
+            }
+
+            if (gender === '') {
+                showError('Please select your gender.');
+                return;
+            }
+
+            if (electionNumber.length === 0) {
+                showError('Please enter your election number.');
+                return;
+            }
+
+            const passwordRegex = /^\d{8}$/;
+            if (!passwordRegex.test(password)) {
+                showError('Invalid password format. Password must be DDMMYYYY (8 digits)');
+                return;
+            }
+
+            const passwordFromBirthdate = day + month + year;
+            if (password !== passwordFromBirthdate) {
+                showError('Password does not match your birth date. Format: DDMMYYYY');
+                return;
+            }
+
+            sessionStorage.setItem('voterName', name);
+            sessionStorage.setItem('voterLoggedIn', 'true');
+
+            // Redirect to the election page
+            window.location.href = '2.html';
+        }
+
+        function isValidDate(day, month, year) {
+            if (month < 1 || month > 12) return false;
+            const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            if ((year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0)) daysInMonth[1] = 29;
+            if (day < 1 || day > daysInMonth[month - 1]) return false;
+            const currentYear = new Date().getFullYear();
+            if (year < 1900 || year > currentYear) return false;
+            return true;
+        }
+
+        function showError(message) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = 'message error';
+        }
+
+        // Real-time age calculation
+        document.getElementById('birthdate').addEventListener('input', function() {
+            const birthdate = this.value.trim();
+            const ageInput = document.getElementById('age');
+            const birthdateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+            
+            if (birthdateRegex.test(birthdate)) {
+                const [day, month, year] = birthdate.split('/');
+                const birthdateObj = new Date(year, month - 1, day);
+                const today = new Date();
+                let age = today.getFullYear() - birthdateObj.getFullYear();
+                const monthDiff = today.getMonth() - birthdateObj.getMonth();
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthdateObj.getDate())) {
+                    age--;
+                }
+                ageInput.value = age;
+            }
+        });
+    </script>
+</body>
+</html>
